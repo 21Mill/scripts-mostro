@@ -10,7 +10,7 @@ quién.
 Cómo se localiza:
 
 - Si el comprador dio una factura, por el hash de esa factura.
-- Si dio una Lightning Address no hay hash que buscar: se busca por importe (amount - fee,
+- Si dio una Lightning Address o un LNURL no hay hash que buscar: se busca por importe (amount - fee,
   exacto) y fecha, y se dice así. Si otras órdenes tienen el mismo importe en esa ventana, se
   avisa de que los intentos pueden mezclarse en vez de afirmar que son de esta.
 
@@ -176,7 +176,7 @@ def texto_auditoria(aud, color=False):
     if aud["metodo"] == "hash":
         out.append(f"  Localizado:    por el hash de la factura del comprador")
     elif aud["destino"] == "direccion":
-        out.append(f"  Localizado:    por importe y fecha {c['tenue']}(el comprador dio una Lightning Address, "
+        out.append(f"  Localizado:    por importe y fecha {c['tenue']}(el comprador dio una Lightning Address o un LNURL, "
                    f"no hay hash de factura){c['fin']}")
     else:
         out.append("  Localizado:    por importe y fecha")

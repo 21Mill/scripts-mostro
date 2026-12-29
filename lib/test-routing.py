@@ -114,6 +114,11 @@ print("\ndestino_de\n")
 
 comprobar("una factura bolt11", destino_de("lnbc1230n1pabcdefghijklmnopqrstuvwxyz0123456789"), "bolt11")
 comprobar("una Lightning Address", destino_de("alguien@ejemplo.com"), "direccion")
+# Mostro también acepta un LNURL-pay y lo paga igual que una dirección: pide la factura al
+# servidor del comprador y no guarda su hash.
+comprobar("un LNURL se trata como una dirección", destino_de("lnurl1dp68gurn8ghj7ampd3kx2ar0"), "direccion")
+comprobar("un LNURL en mayúsculas (como en un QR)", destino_de("LNURL1DP68GURN8GHJ7AMPD3KX2AR0"), "direccion")
+comprobar("la palabra lnurl suelta no lo es", destino_de("lnurl"), "desconocido")
 comprobar("vacío", destino_de(""), "desconocido")
 comprobar("None", destino_de(None), "desconocido")
 comprobar("algo irreconocible", destino_de("hola"), "desconocido")
