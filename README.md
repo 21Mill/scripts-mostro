@@ -221,7 +221,7 @@ python3 tools/pago.py <order_id> --json   # lo mismo, para otro script
 
 Cada reintento del pago es un pago distinto con su propio hash, y el `hash` que guarda la orden es el de la hold invoice del vendedor, no el del pago de salida. Aquí se enseña, de cada intento: hora, nodo, estado, causa del fallo, hash y, en el que salió, el preimage, la comisión de routing repartida entre lo que cobra la red y lo que se queda en tus nodos, y la ruta salto a salto con el alias y la comisión de cada uno. Al final, lo que la contabilidad guardó de esa orden.
 
-Cómo localiza el pago: por el hash de la factura del comprador si dio una; si dio una Lightning Address no hay hash, y se busca por importe (`amount − fee`, exacto) y fecha, y lo dice. Avisa cuando otras órdenes tienen el mismo importe en esos días (los intentos podrían mezclarse), cuando hay más de un pago completado para una orden (posible doble pago), cuando hay uno en vuelo, cuando la contabilidad no coincide con LND y cuando un nodo no responde o `lnd2` no está configurado. Los criterios están en `lib/auditoria.py`.
+Cómo localiza el pago: por el hash de la factura del comprador si dio una; si dio una Lightning Address o un LNURL no hay hash, y se busca por importe (`amount − fee`, exacto) y fecha, y lo dice. Avisa cuando otras órdenes tienen el mismo importe en esos días (los intentos podrían mezclarse), cuando hay más de un pago completado para una orden (posible doble pago), cuando hay uno en vuelo, cuando la contabilidad no coincide con LND y cuando un nodo no responde o `lnd2` no está configurado. Los criterios están en `lib/auditoria.py`.
 
 Solo lee: la instantánea de Mostro, LND con macaroons de solo lectura y `accounting.db`. Necesita `LND2_TLSCERT` y `LND2_MACAROON` en el `.env`, igual que `accounting.py`.
 
@@ -312,7 +312,7 @@ El `× 2` no es un error: Mostro registra en la base solo el 50 % de la comisió
   `lnd2` si están `LND2_TLSCERT` y `LND2_MACAROON`. Sin `lnd2` configurado, los pagos hechos
   desde él quedan pendientes en vez de contarse como 0.
 - El pago al comprador se localiza por el `payment_hash` de su factura. Si dio una Lightning
-  Address no hay factura que decodificar: se busca por importe (`amount − fee`, que coincide
+  Address o un LNURL no hay factura que decodificar: se busca por importe (`amount − fee`, que coincide
   exactamente) y fecha. Con varios candidatos que cuestan distinto no se elige ninguno; si
   cuestan lo mismo, da igual cuál sea.
 - El pago de la comisión de desarrollo se localiza por su `payment_hash`. Se paga unos segundos

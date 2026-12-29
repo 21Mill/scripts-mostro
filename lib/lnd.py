@@ -11,7 +11,7 @@ Tres reglas que vienen de haber visto este cálculo fallar:
   un 0 real y envenena todos los totales; un desconocido se reintenta.
 - Los costes se llevan en milisatoshis. fee_sat de LND está truncado (28,975 sats salen
   como 28), y con comisiones de pocos sats el error es del orden del propio dato.
-- Si la factura del comprador es una Lightning Address no hay hash que buscar. Mostro no
+- Si el comprador dio una Lightning Address o un LNURL no hay hash que buscar. Mostro no
   guarda el del pago, pero el importe pagado es exactamente amount - fee (comprobado en
   60 de 60 órdenes), así que se identifica por importe y fecha, y si hay dos candidatas no
   se adivina.
@@ -25,6 +25,7 @@ import subprocess
 
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 BOLT11 = re.compile(r"^ln(bc|tb|bcrt)[0-9a-z]+$", re.IGNORECASE)
+LNURL = re.compile(r"^lnurl1[0-9a-z]+$", re.IGNORECASE)
 
 # El pago al comprador se lanza poco después de tomarse la orden, pero un reintento o un
 # comprador lento pueden retrasarlo. Tres días cubre todo lo visto hasta ahora.
@@ -134,12 +135,16 @@ def es_hash(valor):
 
 
 def destino_de(buyer_invoice):
-    """'bolt11' | 'direccion' | 'desconocido', según lo que guardó Mostro del comprador."""
+    """'bolt11' | 'direccion' | 'desconocido', según lo que guardó Mostro del comprador.
+
+    Un LNURL cuenta como 'direccion': Mostro lo paga igual que una Lightning Address, pidiendo
+    la factura al servidor del comprador, y tampoco guarda su hash.
+    """
     if not buyer_invoice:
         return "desconocido"
     if BOLT11.match(buyer_invoice):
         return "bolt11"
-    if "@" in buyer_invoice:
+    if "@" in buyer_invoice or LNURL.match(buyer_invoice):
         return "direccion"
     return "desconocido"
 
@@ -234,7 +239,7 @@ def resolver_orden(orden, por_hash, lista, propias, usados=()):
             ambiguo = True
             motivos.append("varios pagos con el importe del comprador")
         else:
-            motivos.append("pago al comprador (Lightning Address) no localizado por importe")
+            motivos.append("pago al comprador (Lightning Address o LNURL) no localizado por importe")
     else:
         motivos.append("destino del pago al comprador desconocido")
 
